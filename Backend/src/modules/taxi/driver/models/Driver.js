@@ -110,6 +110,11 @@ const driverSchema = new mongoose.Schema(
         default: '',
         trim: true,
       },
+      // [lng, lat] where the selfie was taken. Plain array, not GeoJSON, so no index is needed.
+      coordinates: {
+        type: [Number],
+        default: undefined,
+      },
     },
     isOnRide: {
       type: Boolean,

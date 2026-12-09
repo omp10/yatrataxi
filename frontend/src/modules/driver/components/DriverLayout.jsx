@@ -8,6 +8,7 @@ import {
     clearDriverAuthState,
 } from '../services/registrationService';
 import DriverRideRequestListener from './DriverRideRequestListener';
+import DriverPoolingUpdateToast from './DriverPoolingUpdateToast';
 
 const unwrapDriver = (response) => response?.data?.data || response?.data || response;
 const getPortalPrefix = (pathname = '', role = '') => {
@@ -324,6 +325,7 @@ const DriverLayout = () => {
                 <>
                     <Outlet context={{ isAllowed }} />
                     {isAllowed && getStoredRole() === 'driver' && <DriverRideRequestListener />}
+                    {isAllowed && getStoredRole() === 'driver' && <DriverPoolingUpdateToast />}
                 </>
             )}
         </div>

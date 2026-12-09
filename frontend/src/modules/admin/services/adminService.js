@@ -101,6 +101,7 @@ export const adminService = {
 
   adjustDriverWallet: (id, data) => api.post(`/admin/wallet/drivers/${id}/adjust`, data),
   getDriverWalletHistory: (id) => api.get(`/admin/wallet/drivers/${id}/history`),
+  getDriverSelfieHistory: (id, params = {}) => api.get(`/admin/drivers/${id}/selfies`, { params }),
   getDriverWithdrawalSummaries: (params = {}) => api.get('/admin/wallet/drivers/withdrawals', { params }),
   getDriverWithdrawals: (driverId, params = {}) => api.get(`/admin/wallet/drivers/${driverId}/withdrawals`, { params }),
   getDriverWithdrawalContextByRequestId: (requestId, params = {}) =>
@@ -268,6 +269,7 @@ export const adminService = {
   deletePoolingVehicle: (id) => api.delete(`/admin/pooling-vehicles/${id}`),
 
   getPoolingBookings: () => api.get('/admin/pooling-bookings'),
+  getPoolingTrips: (params = {}) => api.get('/admin/pooling-trips', { params }),
   updatePoolingBookingStatus: (id, status) => api.patch(`/admin/pooling-bookings/${id}/status`, { status }),
 
   getAdminBusBookings: (params = {}) => api.get('/admin/bus-bookings', { params }),

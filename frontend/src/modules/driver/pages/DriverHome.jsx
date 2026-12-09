@@ -519,7 +519,7 @@ const isExpiredDateValue = (value) => {
 
 const DRIVER_ROUTE_BOOKING_STORAGE_KEY = 'driver_route_booking_preferences';
 const DRIVER_VEHICLE_REAPPROVAL_PENDING_KEY = 'driver_vehicle_reapproval_pending';
-const getTodaySelfieKey = () => new Date().toISOString().slice(0, 10);
+const SELFIE_VALIDITY_MS = 24 * 60 * 60 * 1000;
 
 const readRouteBookingPreferences = () => {
     try {
@@ -551,9 +551,14 @@ const normalizeRouteBookingPreferences = (routeBooking = null) => {
 const isDriverVehicleApprovalPending = (driver = {}) =>
     driver?.approve === false || String(driver?.status || '').toLowerCase() === 'pending';
 
-const hasSelfieForToday = (onlineSelfie = null) =>
-    String(onlineSelfie?.forDate || '').trim() === getTodaySelfieKey() &&
-    Boolean(String(onlineSelfie?.imageUrl || '').trim());
+// Matches the server rule: a selfie is valid for 24 hours from when it was taken.
+const hasValidSelfie = (onlineSelfie = null) => {
+    const capturedAt = new Date(onlineSelfie?.capturedAt || 0).getTime();
+    return Boolean(String(onlineSelfie?.imageUrl || '').trim()) &&
+        Number.isFinite(capturedAt) &&
+        capturedAt > 0 &&
+        Date.now() - capturedAt < SELFIE_VALIDITY_MS;
+};
 
 const mapStyles = [
   { "elementType": "geometry", "stylers": [{ "color": "#f5f5f5" }] },
@@ -1388,7 +1393,7 @@ const DriverHome = () => {
             return;
         }
 
-        if (hasSelfieForToday(onlineSelfie)) {
+        if (hasValidSelfie(onlineSelfie)) {
             goOnline();
             return;
         }
@@ -1428,7 +1433,6 @@ const DriverHome = () => {
             setOnlineSelfie({
                 imageUrl: selfieUrl,
                 capturedAt: new Date().toISOString(),
-                forDate: new Date().toISOString().slice(0, 10),
             });
             setShowSelfieCameraCapture(false);
             setShowOnlineSelfiePrompt(false);
@@ -1511,6 +1515,12 @@ const DriverHome = () => {
     const handleSelfieSelected = useCallback(async (event) => {
         const file = event.target.files?.[0];
         if (!file) return;
+        // A photo just taken with the camera is minutes old at most; an older file came from the gallery.
+        if (file.lastModified && Date.now() - file.lastModified > 5 * 60 * 1000) {
+            event.target.value = '';
+            setSelfieError('Please take a new selfie with the camera. Photos from the gallery are not allowed.');
+            return;
+        }
         const base64Image = await compressSelfieForUpload(file);
         await uploadSelfieDataUrl(base64Image);
     }, [uploadSelfieDataUrl]);
@@ -1821,6 +1831,18 @@ const DriverHome = () => {
                 });
             };
 
+            // The server took the driver offline because the 24-hour selfie expired.
+            const onSelfieRequired = (payload) => {
+                setIsOnline(false);
+                persistStoredDriverInfo({ isOnline: false });
+                setShowRequest(false);
+                setCurrentRequest(null);
+                setOnlineSelfie(null);
+                setStatusMessage(payload?.message || 'Your selfie verification has expired. Take a new selfie to go online.');
+                setShowOnlineSelfiePrompt(true);
+                socketService.disconnect();
+            };
+
             const onWalletUpdated = (payload) => {
                 if (payload?.wallet) {
                     setWalletSummary(payload.wallet);
@@ -1862,6 +1884,7 @@ const DriverHome = () => {
             socketService.on('rideBidSubmitted', onRideBidSubmitted);
             socketService.on('rideBiddingUpdated', onRideBiddingUpdated);
             socketService.on('driver:wallet:updated', onWalletUpdated);
+            socketService.on('driver:selfie:required', onSelfieRequired);
 
             const handleSocketConnect = () => {
                 onSocketConnect();
@@ -1898,6 +1921,7 @@ const DriverHome = () => {
                 console.info('[driver-home] cleaning up socket listeners');
                 socketService.off('rideRequest', handleRideRequest);
                 socketService.off('rideRequestClosed', onRideRequestClosed);
+                socketService.off('driver:selfie:required', onSelfieRequired);
                 socketService.off('errorMessage', onSocketError);
                 socketService.off('rideAccepted', openAcceptedRide);
                 socketService.off('rideBidSubmitted', onRideBidSubmitted);
@@ -2112,10 +2136,10 @@ const DriverHome = () => {
                             exit={{ opacity: 0, y: 24, scale: 0.96 }}
                             className="absolute left-1/2 top-1/2 z-[73] w-[calc(100%-2.5rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-[28px] border border-white/70 bg-white p-6 shadow-[0_24px_60px_rgba(15,23,42,0.22)]"
                         >
-                            <p className="text-[10px] font-black uppercase tracking-[0.18em] text-emerald-500">Daily check-in</p>
-                            <h3 className="mt-2 text-[20px] font-black tracking-tight text-slate-950">Upload today&apos;s selfie</h3>
+                            <p className="text-[10px] font-black uppercase tracking-[0.18em] text-emerald-500">Selfie verification</p>
+                            <h3 className="mt-2 text-[20px] font-black tracking-tight text-slate-950">Take a live selfie</h3>
                             <p className="mt-2 text-[13px] font-semibold leading-relaxed text-slate-500">
-                                Before going online, submit a fresh selfie for today. This helps verify the driver account like Rapido-style daily check-in.
+                                Take a fresh selfie with the camera before going online. It stays valid for 24 hours.
                             </p>
 
                             {selfieError ? (

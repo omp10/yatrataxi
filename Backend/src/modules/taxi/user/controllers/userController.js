@@ -3141,6 +3141,7 @@ export const searchBuses = async (req, res) => {
       data: {
         travelDate,
         results: [],
+        reason: 'no_route',
       },
     });
   }
@@ -3177,6 +3178,7 @@ export const searchBuses = async (req, res) => {
       data: {
         travelDate,
         results: [],
+        reason: 'no_route',
       },
     });
   }
@@ -3243,7 +3245,7 @@ export const searchBuses = async (req, res) => {
 
         const availableSeatsCount = allSeats.filter((s) => !conflictingSeatIds.has(String(s.id))).length;
 
-        return serializeBusSearchResult({
+        const result = serializeBusSearchResult({
           busService,
           schedule,
           travelDate,
@@ -3261,14 +3263,25 @@ export const searchBuses = async (req, res) => {
           isReturnRoute,
           availableSeats: availableSeatsCount,
         });
+
+        // For display in the results list only; pickupStop/dropStop above feed the booking
+        // snapshot and are left as they were.
+        const toPoint = (stop) => (stop ? { city: stop.city || '', pointName: stop.pointName || '' } : null);
+        return {
+          ...result,
+          boardingPoint: toPoint(match.fromStop),
+          droppingPoint: toPoint(match.toStop),
+        };
       });
   });
 
+  // The route exists, but no operator runs a schedule on the chosen day.
   res.status(200).json({
     success: true,
     data: {
       travelDate,
       results,
+      reason: results.length ? null : 'no_schedule_on_date',
     },
   });
 };

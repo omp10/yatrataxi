@@ -296,6 +296,9 @@ Processing Time: Refunds are typically credited back to the original payment met
                 ...(!isOwner ? [
                     { id: 'vehicle', label: 'My Vehicle', icon: <Car size={20} />, path: `${routePrefix}/vehicle-fleet` },
                 ] : []),
+                ...(role === 'driver' ? [
+                    { id: 'poolingTrips', label: 'Pooling Trips', sub: 'Assigned car passengers', icon: <Route size={20} />, path: `${routePrefix}/pooling-trips` },
+                ] : []),
                 { id: 'docs', label: 'Documents', icon: <FileText size={20} />, path: `${routePrefix}/documents` },
                 { id: 'history', label: 'Ride History', icon: <History size={20} />, path: `${routePrefix}/history` },
                 { id: 'notifications', label: 'Notifications', icon: <Bell size={20} />, path: `${routePrefix}/notifications` },

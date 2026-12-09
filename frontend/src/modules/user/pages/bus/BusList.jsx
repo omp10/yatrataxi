@@ -68,6 +68,7 @@ const BusList = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [buses, setBuses] = useState([]);
+  const [emptyReason, setEmptyReason] = useState(null);
   const [sortBy, setSortBy] = useState('recommended');
 
   useEffect(() => {
@@ -81,10 +82,12 @@ const BusList = () => {
     const loadResults = async () => {
       setLoading(true);
       setError('');
+      setEmptyReason(null);
       try {
         const response = await userBusService.searchBuses({ fromCity, toCity, date });
         if (!active) return;
         setBuses(Array.isArray(response?.data?.results) ? response.data.results : []);
+        setEmptyReason(response?.data?.reason || null);
       } catch (err) {
         if (!active) return;
         setError(err?.message || 'Failed to search buses');
@@ -234,10 +237,19 @@ const BusList = () => {
           {!loading && !visibleBuses.length && !error && (
             <div className="rounded-3xl bg-white p-8 text-center border border-slate-100 shadow-sm">
               <BusFront size={40} className="mx-auto text-slate-300 mb-3" />
-              <h4 className="text-base font-bold text-slate-900">No buses found</h4>
+              <h4 className="text-base font-bold text-slate-900">No Buses Available</h4>
               <p className="mt-1 text-xs text-slate-500 font-medium">
-                There are no scheduled buses between {fromCity} and {toCity} on this date.
+                {emptyReason === 'no_schedule_on_date'
+                  ? `Buses run between ${fromCity} and ${toCity}, but no operator has a schedule on ${formatTravelDate(date)}. Try another date.`
+                  : `No operator has registered a bus from ${fromCity} to ${toCity} yet.`}
               </p>
+              <button
+                type="button"
+                onClick={() => navigate(`${routePrefix}/bus`)}
+                className="mt-4 rounded-full bg-slate-900 px-4 py-2 text-xs font-bold text-white active:scale-95 transition-all"
+              >
+                Change route or date
+              </button>
             </div>
           )}
 
@@ -269,13 +281,36 @@ const BusList = () => {
                       {bus.type} • {bus.busName || bus.routeName || `${fromCity} to ${toCity}`}
                     </p>
 
+                    {(bus.boardingPoint || bus.droppingPoint) && (
+                      <div className="mt-3 space-y-1 text-[11px] font-medium text-slate-600">
+                        {bus.boardingPoint && (
+                          <p className="truncate">
+                            <span className="font-bold text-slate-400 uppercase mr-1">Boarding</span>
+                            {bus.boardingPoint.pointName || bus.boardingPoint.city}
+                            {bus.boardingPoint.pointName && bus.boardingPoint.city && bus.boardingPoint.pointName !== bus.boardingPoint.city ? `, ${bus.boardingPoint.city}` : ''}
+                          </p>
+                        )}
+                        {bus.droppingPoint && (
+                          <p className="truncate">
+                            <span className="font-bold text-slate-400 uppercase mr-1">Dropping</span>
+                            {bus.droppingPoint.pointName || bus.droppingPoint.city}
+                            {bus.droppingPoint.pointName && bus.droppingPoint.city && bus.droppingPoint.pointName !== bus.droppingPoint.city ? `, ${bus.droppingPoint.city}` : ''}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
                     {/* Seats & Amenities badges */}
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       {bus.availableSeats > 0 ? (
                         <span className="rounded-lg bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 border border-emerald-100">
                           {bus.availableSeats} seats left
                         </span>
-                      ) : null}
+                      ) : (
+                        <span className="rounded-lg bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-600 border border-rose-100">
+                          Sold out
+                        </span>
+                      )}
                       {Array.isArray(bus.amenities)
                         ? bus.amenities.slice(0, 3).map((amenity) => (
                             <span

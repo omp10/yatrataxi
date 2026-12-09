@@ -10,15 +10,18 @@ import {
   IndianRupee,
   CheckCircle2,
   XCircle,
-  AlertCircle
+  AlertCircle,
+  Car
 } from 'lucide-react';
 import { adminService } from '../../services/adminService';
 import toast from 'react-hot-toast';
+import PoolingTripsView from './PoolingTripsView';
 
 const PoolingBookings = () => {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [view, setView] = useState('bookings');
 
   const loadBookings = async () => {
     setLoading(true);
@@ -49,8 +52,13 @@ const PoolingBookings = () => {
   const filteredBookings = bookings.filter(b => 
     b.bookingId?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     b.user?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    b.route?.routeName?.toLowerCase().includes(searchTerm.toLowerCase())
+    b.route?.routeName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    b.vehicle?.vehicleNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    b.poolingTripId?.toLowerCase().includes(searchTerm.toLowerCase())
   );
+  const unassignedCount = bookings.filter(
+    (b) => !b.hasVehicleAssignment && ['confirmed', 'completed'].includes(b.bookingStatus),
+  ).length;
 
   const getStatusStyle = (status) => {
     switch (status) {
@@ -76,6 +84,23 @@ const PoolingBookings = () => {
             <p className="text-sm font-medium text-slate-500">Monitor and manage all car pooling reservations</p>
           </div>
           <div className="flex items-center gap-2">
+            <div className="flex rounded-xl border border-slate-200 bg-white p-1">
+              {[
+                { id: 'bookings', label: 'All Bookings' },
+                { id: 'vehicles', label: 'By Vehicle' },
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setView(item.id)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                    view === item.id ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-50'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
             <button
               onClick={loadBookings}
               className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50"
@@ -86,13 +111,27 @@ const PoolingBookings = () => {
         </div>
       </div>
 
+      {unassignedCount > 0 && (
+        <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
+          <AlertCircle size={18} className="mt-0.5 shrink-0" />
+          <span>
+            {unassignedCount} active {unassignedCount === 1 ? 'booking has' : 'bookings have'} no vehicle assigned
+            (the vehicle may have been deleted). Check the rows marked "No vehicle".
+          </span>
+        </div>
+      )}
+
+      {view === 'vehicles' ? (
+        <PoolingTripsView />
+      ) : (
+      <>
       {/* Search */}
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center">
         <div className="relative flex-1">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
           <input
             type="text"
-            placeholder="Search by ID, User, or Route..."
+            placeholder="Search by ID, Trip ID, User, Route or Vehicle No..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full rounded-2xl border border-slate-200 bg-white py-3 pl-12 pr-4 text-sm font-medium outline-none transition-all focus:border-indigo-500 focus:ring-4 focus:ring-indigo-50"
@@ -110,6 +149,7 @@ const PoolingBookings = () => {
                 <th className="px-6 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Customer</th>
                 <th className="px-6 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Route & Date</th>
                 <th className="px-6 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Details</th>
+                <th className="px-6 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Vehicle & Trip</th>
                 <th className="px-6 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Fare</th>
                 <th className="px-6 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Status</th>
                 <th className="px-6 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Actions</th>
@@ -118,13 +158,13 @@ const PoolingBookings = () => {
             <tbody className="divide-y divide-slate-50">
               {loading ? (
                 <tr>
-                  <td colSpan="7" className="px-6 py-12 text-center">
+                  <td colSpan="8" className="px-6 py-12 text-center">
                     <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-indigo-600 border-t-transparent"></div>
                   </td>
                 </tr>
               ) : filteredBookings.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="px-6 py-20 text-center">
+                  <td colSpan="8" className="px-6 py-20 text-center">
                     <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full bg-slate-50 text-slate-300">
                       <CalendarDays size={32} />
                     </div>
@@ -181,6 +221,28 @@ const PoolingBookings = () => {
                       })()}
                     </td>
                     <td className="px-6 py-5">
+                      {booking.hasVehicleAssignment ? (
+                        <div className="flex flex-col gap-1">
+                          <div className="flex items-center gap-1.5 text-[11px] font-black text-slate-900">
+                            <Car size={12} className="text-indigo-600" />
+                            <span>{booking.vehicle?.vehicleNumber || 'No number'}</span>
+                          </div>
+                          <p className="text-[11px] font-medium text-slate-500">
+                            {[booking.vehicle?.name, booking.vehicle?.vehicleModel].filter(Boolean).join(' · ') || 'Vehicle'}
+                          </p>
+                          <p className={`text-[11px] font-bold ${booking.vehicle?.driver?._id ? 'text-slate-600' : 'text-amber-600'}`}>
+                            Driver: {booking.vehicle?.driver?.name || (booking.vehicle?.driver?._id ? 'Unnamed' : 'Not assigned')}
+                          </p>
+                          <p className="text-[10px] font-bold text-slate-400">{booking.poolingTripId}</p>
+                        </div>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-amber-700">
+                          <AlertCircle size={12} />
+                          No vehicle
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-6 py-5">
                       <div className="flex items-center gap-1 font-black text-slate-900">
                         <IndianRupee size={12} className="text-slate-400" />
                         <span>{booking.fare}</span>
@@ -228,6 +290,8 @@ const PoolingBookings = () => {
           </table>
         </div>
       </div>
+      </>
+      )}
     </div>
   );
 };

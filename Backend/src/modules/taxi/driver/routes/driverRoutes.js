@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { asyncHandler } from "../../../../utils/asyncHandler.js";
 import { authenticate } from "../../middlewares/authMiddleware.js";
+import { listDriverPoolingTrips } from "../controllers/poolingTripController.js";
 import {
   addDriverEmergencyContact,
   completeOnboarding,
@@ -107,6 +108,11 @@ driverRouter.patch(
   "/me",
   authenticate(["driver", "owner"]),
   asyncHandler(updateCurrentDriver),
+);
+driverRouter.get(
+  "/pooling/trips",
+  authenticate(["driver"]),
+  asyncHandler(listDriverPoolingTrips),
 );
 driverRouter.get(
   "/bus/seats",

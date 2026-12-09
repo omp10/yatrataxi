@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { adminService } from '../../services/adminService';
+import DriverSelfieHistory from './DriverSelfieHistory';
 import { DELHI_CENTER, HAS_VALID_GOOGLE_MAPS_KEY, useAppGoogleMapsLoader } from '../../utils/googleMaps';
 import BikeIcon from '@/assets/icons/bike.png';
 import CarIcon from '@/assets/icons/car.png';
@@ -240,6 +241,7 @@ const DriverDetails = () => {
     'Withdrawal History',
     'Review History',
     'Documents',
+    'Selfie History',
     'Subscription',
   ];
 
@@ -544,7 +546,7 @@ const DriverDetails = () => {
                 className="h-14 w-14 rounded-xl object-cover border border-indigo-100 bg-white"
               />
               <div className="min-w-0">
-                <p className="text-[10px] font-black uppercase tracking-widest text-indigo-500">Daily online selfie</p>
+                <p className="text-[10px] font-black uppercase tracking-widest text-indigo-500">Latest selfie</p>
                 <p className="break-words text-xs font-semibold leading-relaxed text-slate-700">
                   {profile?.online_selfie?.forDate || 'Latest check-in'}
                 </p>
@@ -796,6 +798,8 @@ const DriverDetails = () => {
               No reviews found.
             </div>
           )}
+
+          {activeTab === 'Selfie History' && <DriverSelfieHistory driverId={id} />}
 
           {activeTab === 'Documents' && (
             <div className="space-y-6">

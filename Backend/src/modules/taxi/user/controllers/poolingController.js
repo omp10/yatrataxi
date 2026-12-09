@@ -12,6 +12,7 @@ import {
 import { getTransportRideSettings } from '../../services/transportSettingsService.js';
 import { User } from '../models/User.js';
 import { creditAgentCommission, resolveAgentForUserCommission } from '../../agent/services/agentCommissionService.js';
+import { notifyPoolingDriverOfBooking } from '../../services/poolingDriverNotifier.js';
 
 const ok = (res, data, message) => res.status(200).json({ success: true, data, message });
 const created = (res, data, message) => res.status(201).json({ success: true, data, message });
@@ -571,6 +572,7 @@ export const persistPoolingBooking = async ({ context, payment, paymentStatus, d
   }
 
   await creditPoolingAgentCommission(booking);
+  notifyPoolingDriverOfBooking(booking, 'booking_added');
 
   return PoolingBooking.findById(booking._id)
     .populate('route', 'routeName originLabel destinationLabel')

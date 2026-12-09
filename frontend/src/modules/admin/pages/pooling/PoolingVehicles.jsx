@@ -194,6 +194,7 @@ const PoolingVehicles = () => {
                     <th className="px-5 py-4">Type</th>
                     <th className="px-5 py-4">Plate</th>
                     <th className="px-5 py-4">Capacity</th>
+                    <th className="px-5 py-4">Driver</th>
                     <th className="px-5 py-4">Status</th>
                     <th className="px-5 py-4">Created</th>
                     <th className="px-5 py-4 text-right">Actions</th>
@@ -236,6 +237,16 @@ const PoolingVehicles = () => {
                           <Info size={14} />
                           {vehicle.capacity || 0} seats
                         </div>
+                      </td>
+                      <td className="px-5 py-4">
+                        {vehicle.driver?._id ? (
+                          <div>
+                            <p className="text-sm font-bold text-slate-700">{vehicle.driver.name || 'Unnamed'}</p>
+                            <p className="text-xs font-medium text-slate-400">{vehicle.driver.phone || ''}</p>
+                          </div>
+                        ) : (
+                          <span className="text-xs font-bold text-amber-600">Not assigned</span>
+                        )}
                       </td>
                       <td className="px-5 py-4">
                         <span

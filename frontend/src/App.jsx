@@ -147,6 +147,7 @@ const PartnerVenueEditor = lazy(() => import('./modules/driver/pages/venue-partn
 const ServiceCenterVehicleDetails = lazy(() => import('./modules/driver/pages/ServiceCenterVehicleDetails'));
 const RideRequests = lazy(() => import('./modules/driver/pages/RideRequests'));
 const DriverIncentives = lazy(() => import('./modules/driver/pages/DriverIncentives'));
+const DriverPoolingTrips = lazy(() => import('./modules/driver/pages/DriverPoolingTrips'));
 const BusDriverHome = lazy(() => import('./modules/driver/pages/BusDriverHome'));
 const BusDriverLiveRoute = lazy(() => import('./modules/driver/pages/BusDriverLiveRoute'));
 const BusDriverTicketScan = lazy(() => import('./modules/driver/pages/BusDriverTicketScan'));
@@ -1105,6 +1106,7 @@ function App() {
                 <Route path="service-center/vehicles/:vehicleId" element={<ServiceCenterVehicleDetails />} />
                 <Route path="history" element={<RideRequests />} />
                 <Route path="incentives" element={<DriverIncentives />} />
+                <Route path="pooling-trips" element={<DriverPoolingTrips />} />
 
                 <Route path="edit-profile" element={<EditProfile />} />
                 <Route path="documents" element={<DriverDocuments />} />

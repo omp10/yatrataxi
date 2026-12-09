@@ -55,6 +55,9 @@ const buildDriverMatchFilters = ({ zoneId, vehicleTypeId, vehicleTypeIds, vehicl
     isOnline: true,
     isOnRide: false,
     'wallet.isBlocked': { $ne: true },
+    // Drivers registered only for pooling never receive taxi requests. Empty or
+    // mixed categories (every existing driver) are unaffected.
+    $nor: [{ serviceCategories: 'pooling', 'serviceCategories.1': { $exists: false } }],
     ...(zoneId ? { zoneId } : {}),
     ...vehicleTypeFilter,
   };

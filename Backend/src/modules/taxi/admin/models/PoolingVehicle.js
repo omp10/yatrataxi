@@ -61,11 +61,18 @@ const poolingVehicleSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    // Driver who runs this car's pooling trips. Optional; set by admin.
+    driver: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'TaxiDriver',
+      default: null,
+    },
   },
   { timestamps: true },
 );
 
 poolingVehicleSchema.index({ status: 1 });
+poolingVehicleSchema.index({ driver: 1 });
 
 export const PoolingVehicle =
   mongoose.models.TaxiPoolingVehicle ||

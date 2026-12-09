@@ -258,11 +258,7 @@ const BusHome = () => {
       return;
     }
 
-    if (!matchingRoute) {
-      setError('This route is not active yet. Pick one from the available routes below.');
-      return;
-    }
-
+    // Always ask the server: the results page explains when no route or schedule exists.
     setError('');
     navigate(`${routePrefix}/bus/list`, {
       state: {
@@ -470,9 +466,9 @@ const BusHome = () => {
               </div>
             )}
 
-            {hasTypedInvalidRoute && (
+            {hasTypedInvalidRoute && !error && (
               <div className="rounded-2xl bg-slate-50 border border-slate-100 px-4 py-3 text-xs font-bold text-slate-500">
-                This specific route is not available. Please check the list below.
+                No bus is registered on this route yet. You can still search to confirm.
               </div>
             )}
 
@@ -518,7 +514,7 @@ const BusHome = () => {
                       {route.fromCity} → {route.toCity}
                     </h4>
                     <p className="mt-1 text-xs font-medium text-slate-500 truncate">
-                      {route.operatorName || 'Multiple operators available'}
+                      {route.operator || route.operatorName || 'Multiple operators available'}
                     </p>
                   </div>
                   <div className="text-right shrink-0">

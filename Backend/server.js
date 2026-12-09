@@ -5,6 +5,7 @@ import { env } from './src/config/env.js';
 import { User } from './src/modules/taxi/user/models/User.js';
 import { restoreScheduledDispatches } from './src/modules/taxi/services/dispatchService.js';
 import { configureTaxiSocketServer } from './src/modules/taxi/socket/index.js';
+import { startSelfieExpirySweep } from './src/modules/taxi/driver/services/selfieVerificationService.js';
 
 // Settings that are convenient while developing but let anyone log in as anyone
 // on a live server. Printed loudly so a production deploy cannot miss them.
@@ -30,6 +31,7 @@ const bootstrap = async () => {
   const httpServer = createServer(app);
   configureTaxiSocketServer(httpServer);
   await restoreScheduledDispatches();
+  startSelfieExpirySweep();
 
   httpServer.listen(env.port, () => {
     console.log(`Taxi backend listening on port ${env.port}`);

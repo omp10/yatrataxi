@@ -87,6 +87,7 @@ import {
   buildDriverTodaySummaryFromDocument,
   syncDriverTodaySummaryDocument,
 } from "../services/driverTodaySummaryService.js";
+import { hasValidOnlineSelfie, recordDriverSelfie } from "../services/selfieVerificationService.js";
 import {
   buildPaymentRequestContext,
   logPaymentDiagnostic,
@@ -2602,13 +2603,12 @@ export const goOnline = async (req, res) => {
     throw new ApiError(404, "Driver not found");
   }
 
-  const todayKey = new Date().toISOString().slice(0, 10);
-  const hasTodaySelfie =
-    String(existingDriver.onlineSelfie?.forDate || "") === todayKey &&
-    String(existingDriver.onlineSelfie?.imageUrl || "").trim();
+  const submittedSelfieUrl = String(selfieImageUrl || "").trim();
+  const hasValidSelfie = hasValidOnlineSelfie(existingDriver.onlineSelfie);
 
-  if (!hasTodaySelfie && !String(selfieImageUrl || "").trim()) {
-    throw new ApiError(400, "A selfie is required before going online today");
+  // The message text is matched by the driver app to reopen the selfie prompt.
+  if (!hasValidSelfie && !submittedSelfieUrl) {
+    throw new ApiError(400, "A selfie is required before going online. Selfies are valid for 24 hours.");
   }
 
   await ensureDriverWalletCanAcceptRide(existingDriver);
@@ -2621,14 +2621,13 @@ export const goOnline = async (req, res) => {
   const nextTodaySummary = buildDriverTodaySummaryFromDocument(existingDriver);
 
   const nextOnlineSelfie =
-    hasTodaySelfie && !String(selfieImageUrl || "").trim()
+    hasValidSelfie && !submittedSelfieUrl
       ? existingDriver.onlineSelfie
-      : {
-          imageUrl: String(selfieImageUrl || "").trim(),
-          capturedAt: new Date(),
-          uploadedAt: new Date(),
-          forDate: todayKey,
-        };
+      : await recordDriverSelfie({
+          driverId: existingDriver._id,
+          imageUrl: submittedSelfieUrl,
+          coordinates,
+        });
 
   const driver = await Driver.findByIdAndUpdate(
     req.auth.sub,

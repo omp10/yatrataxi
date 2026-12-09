@@ -22,9 +22,10 @@ const ROLE_CONFIG = [
     { id: 'venue_partner', label: 'Venue', Icon: Ticket, color: '#6366F1' },
 ];
 
-// Store review build: only the Driver role is offered. Set to true after the
-// app is approved to bring back Owner, Bus, Center, Staff and Venue logins.
+// Store review build: only Driver and Owner are offered. Set to true after the
+// app is approved to bring back Bus, Center, Staff and Venue logins.
 const SHOW_PARTNER_ROLES = false;
+const STORE_BUILD_ROLES = ['driver', 'owner'];
 
 const getErrorMessage = (err) => String(
     err?.message ||
@@ -64,7 +65,6 @@ const PhoneRegistration = () => {
     const [phone, setPhone] = useState(() => String(location.state?.phone || storedSession.phone || '').replace(/\D/g, '').slice(-10));
     const [role, setRole] = useState(() => {
         if (isOwnerPortal) return 'owner';
-        if (!SHOW_PARTNER_ROLES) return 'driver';
 
         const normalizePortalRole = (value) => {
             const normalized = String(value || '').toLowerCase();
@@ -77,8 +77,8 @@ const PhoneRegistration = () => {
         };
 
         const stateRole = String(location.state?.role || '').toLowerCase();
-        if (stateRole) return normalizePortalRole(stateRole);
-        return normalizePortalRole(storedSession.role);
+        const initialRole = normalizePortalRole(stateRole || storedSession.role);
+        return SHOW_PARTNER_ROLES || STORE_BUILD_ROLES.includes(initialRole) ? initialRole : 'driver';
     });
     
     const [agreed, setAgreed] = useState(true);
@@ -93,7 +93,7 @@ const PhoneRegistration = () => {
         ? ROLE_CONFIG.filter((item) => item.id === 'owner')
         : SHOW_PARTNER_ROLES
             ? ROLE_CONFIG
-            : ROLE_CONFIG.filter((item) => item.id === 'driver');
+            : ROLE_CONFIG.filter((item) => STORE_BUILD_ROLES.includes(item.id));
     
     const activeRole = ROLE_CONFIG.find(r => r.id === role) || ROLE_CONFIG[0];
 

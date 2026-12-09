@@ -9,7 +9,9 @@ import {
   Armchair,
   Grid3X3,
   RefreshCcw,
-  Eye
+  Eye,
+  UserRound,
+  X
 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { adminService } from '../../services/adminService';
@@ -34,6 +36,39 @@ const PoolingVehicleForm = ({ mode: propMode }) => {
   const isEditMode = Boolean(id) && !isViewMode;
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [driverSearch, setDriverSearch] = useState('');
+  const [driverResults, setDriverResults] = useState([]);
+  const [searchingDrivers, setSearchingDrivers] = useState(false);
+
+  useEffect(() => {
+    const term = driverSearch.trim();
+    if (isViewMode || term.length < 2) {
+      setDriverResults([]);
+      return undefined;
+    }
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      setSearchingDrivers(true);
+      try {
+        const response = await adminService.getDrivers(1, 10, { search: term, approve: true });
+        if (!cancelled) setDriverResults(response?.data?.results || response?.data?.data?.results || []);
+      } catch {
+        if (!cancelled) setDriverResults([]);
+      } finally {
+        if (!cancelled) setSearchingDrivers(false);
+      }
+    }, 350);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [driverSearch, isViewMode]);
+
+  const selectDriver = (driver) => {
+    setFormData(prev => ({ ...prev, driver: driver ? { _id: driver._id, name: driver.name, phone: driver.phone } : null }));
+    setDriverSearch('');
+    setDriverResults([]);
+  };
   
   const [formData, setFormData] = useState({
     name: '',
@@ -46,6 +81,7 @@ const PoolingVehicleForm = ({ mode: propMode }) => {
     vehicleType: 'sedan',
     status: 'active',
     images: [],
+    driver: null,
     blueprint: {
       rows: 3,
       cols: 2,
@@ -99,6 +135,7 @@ const PoolingVehicleForm = ({ mode: propMode }) => {
           vehicleType: vehicle.vehicleType || 'sedan',
           status: vehicle.status || 'active',
           images: vehicle.images || [],
+          driver: vehicle.driver?._id ? vehicle.driver : null,
           blueprint: vehicle.blueprint || generateDefaultLayout(vehicle.vehicleType || 'sedan')
         });
       }
@@ -158,6 +195,7 @@ const PoolingVehicleForm = ({ mode: propMode }) => {
         ...formData,
         adminCommissionPercentage: Math.min(100, Math.max(0, Number(formData.adminCommissionPercentage || 0))),
         serviceTaxPercentage: Math.min(100, Math.max(0, Number(formData.serviceTaxPercentage || 0))),
+        driver: formData.driver?._id || null,
       };
 
       if (isEditMode) {
@@ -337,6 +375,72 @@ const PoolingVehicleForm = ({ mode: propMode }) => {
                   </div>
                 </div>
               </div>
+            </div>
+
+            <div className="rounded-[32px] border border-slate-100 bg-white p-8 shadow-sm">
+              <h3 className="mb-1 text-lg font-black text-slate-900">Pooling Driver</h3>
+              <p className="mb-5 text-xs font-medium text-slate-500">
+                The driver sees this car's pooling passengers in the Driver App and is notified of new bookings and cancellations.
+              </p>
+              {formData.driver ? (
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-indigo-600 text-white">
+                      <UserRound size={18} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-black text-slate-900">{formData.driver.name || 'Unnamed driver'}</p>
+                      <p className="text-xs font-bold text-slate-500">{formData.driver.phone || '-'}</p>
+                    </div>
+                  </div>
+                  {!isViewMode && (
+                    <button
+                      type="button"
+                      onClick={() => selectDriver(null)}
+                      className="flex-none rounded-xl p-2 text-slate-400 transition hover:bg-white hover:text-rose-500"
+                      title="Remove driver"
+                    >
+                      <X size={16} />
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <p className="rounded-2xl border border-dashed border-slate-200 p-4 text-center text-xs font-bold text-slate-400">
+                  No driver assigned
+                </p>
+              )}
+              {!isViewMode && (
+                <div className="relative mt-4">
+                  <input
+                    type="text"
+                    value={driverSearch}
+                    onChange={(e) => setDriverSearch(e.target.value)}
+                    placeholder={formData.driver ? 'Search to change driver (name / phone)' : 'Search driver by name or phone'}
+                    className={inputClass}
+                  />
+                  {(searchingDrivers || driverResults.length > 0 || driverSearch.trim().length >= 2) && (
+                    <div className="absolute z-20 mt-2 max-h-64 w-full overflow-y-auto rounded-2xl border border-slate-100 bg-white p-2 shadow-xl">
+                      {searchingDrivers ? (
+                        <p className="p-3 text-xs font-bold text-slate-400">Searching...</p>
+                      ) : driverResults.length === 0 ? (
+                        <p className="p-3 text-xs font-bold text-slate-400">No approved driver found</p>
+                      ) : (
+                        driverResults.map((driver) => (
+                          <button
+                            key={driver._id}
+                            type="button"
+                            onClick={() => selectDriver(driver)}
+                            className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left transition hover:bg-slate-50"
+                          >
+                            <span className="truncate text-sm font-bold text-slate-800">{driver.name || 'Unnamed driver'}</span>
+                            <span className="ml-3 flex-none text-xs font-bold text-slate-400">{driver.phone}</span>
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="rounded-[32px] border border-slate-100 bg-white p-8 shadow-sm">

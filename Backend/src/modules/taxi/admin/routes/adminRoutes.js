@@ -229,6 +229,7 @@ import {
   verifyDispatcherAddon,
   getTransportTypes,
   deleteFleetVehicle,
+  getDriverSelfieHistory,
 } from '../controllers/adminController.js';
 import {
   getPoolingVehicles,
@@ -236,6 +237,7 @@ import {
   updatePoolingVehicle,
   deletePoolingVehicle,
   getPoolingBookings,
+  getPoolingTrips,
   updatePoolingBookingStatus,
   uploadImage,
 } from '../controllers/poolingController.js';
@@ -313,6 +315,7 @@ adminRouter.patch('/admin/drivers/deleted/:id/restore', authenticate(['admin']),
 adminRouter.delete('/admin/drivers/deleted/:id', authenticate(['admin']), permanentlyDeleteDeletedDriver);
 adminRouter.post('/admin/drivers', createDriver);
 adminRouter.get('/admin/drivers/:id/profile', getDriverProfile);
+adminRouter.get('/admin/drivers/:id/selfies', getDriverSelfieHistory);
 adminRouter.get('/admin/drivers/:id', getDriver);
 adminRouter.patch('/admin/drivers/:id', updateDriver);
 adminRouter.patch('/admin/drivers/update-password/:id', updateDriverPassword);
@@ -397,6 +400,7 @@ adminRouter.patch('/admin/pooling-vehicles/:id', updatePoolingVehicle);
 adminRouter.delete('/admin/pooling-vehicles/:id', deletePoolingVehicle);
 
 adminRouter.get('/admin/pooling-bookings', getPoolingBookings);
+adminRouter.get('/admin/pooling-trips', getPoolingTrips);
 adminRouter.patch('/admin/pooling-bookings/:id/status', updatePoolingBookingStatus);
 
 adminRouter.post('/admin/upload-image', uploadImage);

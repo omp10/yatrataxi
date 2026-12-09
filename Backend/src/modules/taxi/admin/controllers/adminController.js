@@ -5,6 +5,8 @@ import ExcelJS from 'exceljs';
 import mongoose from 'mongoose';
 import { BusBooking } from '../../user/models/BusBooking.js';
 import { PoolingBooking } from '../models/PoolingBooking.js';
+import { DriverSelfieLog } from '../../driver/models/DriverSelfieLog.js';
+import { SELFIE_VALIDITY_MS } from '../../driver/services/selfieVerificationService.js';
 import { Ride } from '../../user/models/Ride.js';
 import { BusService } from '../models/BusService.js';
 import { BusSeatHold } from '../../user/models/BusSeatHold.js';
@@ -1353,6 +1355,41 @@ export const updateDriverPassword = asyncHandler(async (req, res) =>
     await adminService.updateDriverPassword(req.params.id, req.body.password),
   ),
 );
+export const getDriverSelfieHistory = asyncHandler(async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    throw new ApiError(400, 'Invalid driver id');
+  }
+
+  const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+  const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 20));
+  const filter = { driverId: req.params.id };
+
+  const [items, total] = await Promise.all([
+    DriverSelfieLog.find(filter)
+      .sort({ capturedAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .lean(),
+    DriverSelfieLog.countDocuments(filter),
+  ]);
+
+  ok(res, {
+    results: items.map((item) => ({
+      _id: item._id,
+      imageUrl: item.imageUrl,
+      capturedAt: item.capturedAt,
+      validUntil: new Date(new Date(item.capturedAt).getTime() + SELFIE_VALIDITY_MS),
+      coordinates: item.location?.coordinates || null,
+      source: item.source,
+    })),
+    paginator: {
+      current_page: page,
+      per_page: limit,
+      total,
+      last_page: Math.max(1, Math.ceil(total / limit)),
+    },
+  });
+});
 export const deleteDriver = asyncHandler(async (req, res) => {
   await adminService.deleteDriver(req.params.id);
   ok(res, { deleted: true });

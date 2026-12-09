@@ -10,6 +10,7 @@ import { WalletTransaction } from '../driver/models/WalletTransaction.js';
 import { Agent } from '../agent/models/Agent.js';
 import { creditAgentCommission } from '../agent/services/agentCommissionService.js';
 import { incrementDriverTodaySummaryForCompletedRide } from '../driver/services/driverTodaySummaryService.js';
+import { takeDriverOfflineIfSelfieExpired } from '../driver/services/selfieVerificationService.js';
 import { applyDriverWalletAdjustment, ensureDriverWalletCanAcceptRide, settleCompletedRideWallet } from '../driver/services/walletService.js';
 import { Delivery } from '../user/models/Delivery.js';
 import { RideBid } from '../user/models/RideBid.js';
@@ -1756,6 +1757,11 @@ export const updateRideLifecycle = async ({ rideId, driverId, nextStatus, paymen
 
     await processCompletedRideReferralReward(ride);
     await processCompletedDriverReferralReward(ride);
+
+    // A selfie that expired mid-ride is asked for now, before the driver gets another trip.
+    await takeDriverOfflineIfSelfieExpired(driverId).catch((error) => {
+      console.error('Failed to check driver selfie expiry after ride', error);
+    });
 
     const user = await User.findById(ride.userId).select('referredByAgent').lean();
     const resolvedAgentId = ride.agentMeta?.bookedByAgentId || user?.referredByAgent || null;
