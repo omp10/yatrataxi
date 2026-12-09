@@ -61,11 +61,10 @@ const PhoneRegistration = () => {
         storedSession.referralCode ||
         '',
     ).trim().toUpperCase();
-
+    
     const [phone, setPhone] = useState(() => String(location.state?.phone || storedSession.phone || '').replace(/\D/g, '').slice(-10));
     const [role, setRole] = useState(() => {
         if (isOwnerPortal) return 'owner';
-        if (!SHOW_PARTNER_ROLES) return 'driver';
 
         const normalizePortalRole = (value) => {
             const normalized = String(value || '').toLowerCase();
@@ -81,7 +80,7 @@ const PhoneRegistration = () => {
         const initialRole = normalizePortalRole(stateRole || storedSession.role);
         return SHOW_PARTNER_ROLES || STORE_BUILD_ROLES.includes(initialRole) ? initialRole : 'driver';
     });
-
+    
     const [agreed, setAgreed] = useState(true);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
@@ -95,7 +94,7 @@ const PhoneRegistration = () => {
         : SHOW_PARTNER_ROLES
             ? ROLE_CONFIG
             : ROLE_CONFIG.filter((item) => STORE_BUILD_ROLES.includes(item.id));
-
+    
     const activeRole = ROLE_CONFIG.find(r => r.id === role) || ROLE_CONFIG[0];
 
     useEffect(() => {
@@ -232,12 +231,12 @@ const PhoneRegistration = () => {
         <div className="min-h-screen relative bg-[#F8FAFC] select-none overflow-x-hidden font-['Outfit']">
             {/* Bright Background */}
             <div className="fixed inset-0 z-0">
-                <motion.img
+                <motion.img 
                     initial={{ scale: 1.05, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     transition={{ duration: 1.2, ease: "easeOut" }}
-                    src={taxiBg}
-                    alt=""
+                    src={taxiBg} 
+                    alt="" 
                     className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-white/60 backdrop-blur-[2px]" />
@@ -245,7 +244,7 @@ const PhoneRegistration = () => {
             </div>
 
             <main className="relative z-10 mx-auto max-w-sm px-6 flex flex-col min-h-screen pt-10 pb-32">
-                <motion.div
+                <motion.div 
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     className="flex-1 space-y-8"
@@ -270,7 +269,7 @@ const PhoneRegistration = () => {
                                 </p>
                             </div>
                         </div>
-                        <motion.div
+                        <motion.div 
                             layoutId="icon"
                             className="w-20 h-20 bg-white rounded-3xl shadow-xl shadow-amber-200/40 mx-auto flex items-center justify-center border border-amber-50 mb-6"
                         >
@@ -286,38 +285,35 @@ const PhoneRegistration = () => {
 
                     {/* Highly Visible Tabs */}
                     {roleOptions.length > 1 ? (
-                        {
-                            roleOptions.length > 1 ? (
-                                <section className="space-y-4">
-                                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 text-center">
-                                        Select Your Role
-                                    </p>
-                                    <div className="flex gap-2 overflow-x-auto no-scrollbar py-2 px-1">
-                                        {roleOptions.map((item) => {
-                                            const active = role === item.id;
-                                            return (
-                                                <motion.button
-                                                    key={item.id}
-                                                    onClick={() => setRole(item.id)}
-                                                    whileTap={{ scale: 0.95 }}
-                                                    className={`flex-none flex items-center gap-2.5 py-3 px-5 rounded-2xl transition-all border-2 ${active
-                                                            ? 'bg-white border-amber-400 text-slate-900 shadow-lg shadow-amber-100'
-                                                            : 'bg-white/50 border-transparent text-slate-400'
-                                                        }`}
-                                                >
-                                                    <item.Icon size={16} strokeWidth={active ? 3 : 2} style={{ color: active ? item.color : '#CBD5E1' }} />
-                                                    <span className="text-xs font-black uppercase tracking-wider">{item.label}</span>
-                                                </motion.button>
-                                            );
-                                        })}
-                                    </div>
-                                </section>
-                            ) : null
-                        }
+                    <section className="space-y-4">
+                        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 text-center">
+                            Select Your Role
+                        </p>
+                        <div className="flex gap-2 overflow-x-auto no-scrollbar py-2 px-1">
+                            {roleOptions.map((item) => {
+                                const active = role === item.id;
+                                return (
+                                    <motion.button
+                                        key={item.id}
+                                        onClick={() => setRole(item.id)}
+                                        whileTap={{ scale: 0.95 }}
+                                        className={`flex-none flex items-center gap-2.5 py-3 px-5 rounded-2xl transition-all border-2 ${
+                                            active
+                                                ? 'bg-white border-amber-400 text-slate-900 shadow-lg shadow-amber-100'
+                                                : 'bg-white/50 border-transparent text-slate-400'
+                                        }`}
+                                    >
+                                        <item.Icon size={16} strokeWidth={active ? 3 : 2} style={{ color: active ? item.color : '#CBD5E1' }} />
+                                        <span className="text-xs font-black uppercase tracking-wider">{item.label}</span>
+                                    </motion.button>
+                                );
+                            })}
+                        </div>
+                    </section>
                     ) : null}
 
                     {/* Clean Input Card */}
-                    <motion.div
+                    <motion.div 
                         layout
                         className="bg-white rounded-[40px] p-8 shadow-[0_20px_50px_rgba(0,0,0,0.06)] border border-slate-50 space-y-8"
                     >
@@ -326,8 +322,8 @@ const PhoneRegistration = () => {
                                 <div className="flex items-center gap-2 pr-4 border-r border-slate-200">
                                     <span className="text-slate-900 text-xl font-bold leading-none">+91</span>
                                 </div>
-                                <input
-                                    type="tel"
+                                <input 
+                                    type="tel" 
                                     inputMode="numeric"
                                     maxLength={10}
                                     value={phone}
@@ -349,8 +345,8 @@ const PhoneRegistration = () => {
 
                         {/* Minimal Agreement */}
                         <div className="flex gap-4 items-start px-1">
-                            <input
-                                type="checkbox"
+                            <input 
+                                type="checkbox" 
                                 id="terms"
                                 checked={agreed}
                                 onChange={() => setAgreed(!agreed)}
@@ -363,7 +359,7 @@ const PhoneRegistration = () => {
 
                         <AnimatePresence>
                             {error && (
-                                <motion.div
+                                <motion.div 
                                     initial={{ opacity: 0, height: 0 }}
                                     animate={{ opacity: 1, height: 'auto' }}
                                     exit={{ opacity: 0, height: 0 }}
@@ -390,15 +386,16 @@ const PhoneRegistration = () => {
                 {/* Fixed Bottom Button */}
                 <div className="fixed bottom-0 left-0 right-0 p-8 bg-gradient-to-t from-white via-white/80 to-transparent">
                     <div className="mx-auto max-w-sm">
-                        <motion.button
+                        <motion.button 
                             whileHover={{ scale: 1.02 }}
                             whileTap={{ scale: 0.98 }}
                             onClick={handleSendOTP}
                             disabled={loading || !agreed || phone.length !== 10}
-                            className={`group flex h-18 w-full items-center justify-center gap-3 rounded-[24px] text-lg font-black transition-all ${agreed && phone.length === 10
-                                    ? 'bg-slate-900 text-white shadow-2xl shadow-slate-900/20'
+                            className={`group flex h-18 w-full items-center justify-center gap-3 rounded-[24px] text-lg font-black transition-all ${
+                                agreed && phone.length === 10 
+                                    ? 'bg-slate-900 text-white shadow-2xl shadow-slate-900/20' 
                                     : 'bg-slate-100 text-slate-300 pointer-events-none'
-                                }`}
+                            }`}
                         >
                             {loading ? (
                                 <div className="h-6 w-6 border-4 border-white/20 border-t-white rounded-full animate-spin" />
